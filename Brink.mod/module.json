@@ -1,0 +1,52 @@
+{
+  "id": "brink",
+  "name": "BRINK Dedicated Server",
+  "version": "1.2.0",
+  "author": "Shenniko",
+  "description": "WindowsGSH module for installing, configuring, and running a BRINK dedicated server.",
+  "url": "https://github.com/WindowsGSH/WindowsGSH.Brink",
+  "homepage": "https://steamcommunity.com/sharedfiles/filedetails/?id=1119619776",
+  "repository": "https://github.com/WindowsGSH/WindowsGSH.Brink",
+  "sourceUrl": "https://github.com/WindowsGSH/WindowsGSH.Brink",
+  "color": "#1E8449",
+  "moduleApiVersion": "1.0",
+  "minimumWindowsGshVersion": "0.1.0",
+  "type": "csharp",
+  "entry": "WindowsGSH.Modules.Brink.BrinkModule",
+  "steam": { "appId": "72780", "anonymous": false, "validate": true },
+  "entryPoints": { "start": "brink.exe", "processName": "brink" },
+  "runtime": {
+    "allowsEmbeddedConsole": true,
+    "portIncrements": 2,
+    "queryProtocol": "process",
+    "defaultArguments": "+set net_serverDedicated 1 +set exec_maxThreads {server.workerThreads} +set net_ip {quote:network.ip} +set net_serverPort {network.port} +set net_serverPortMaster {network.masterPort} +set net_serverPortAuth {network.authPort} +exec windowsgsh.cfg {server.additionalArguments}",
+    "stop": { "strategy": "closeWindow", "waitMilliseconds": 10000, "killAfterTimeout": true }
+  },
+  "capabilities": { "directConnection": true },
+  "configFields": [
+    { "key": "server.name", "label": "Server Name", "type": "Text", "defaultValue": "BRINK Dedicated Server", "required": true, "group": "Server" },
+    { "key": "server.maxPlayers", "label": "Max Players", "type": "Number", "defaultValue": 16, "minimum": 2, "maximum": 16, "group": "Server" },
+    { "key": "server.map", "label": "Start Map", "type": "Select", "defaultValue": "mp/ccity", "required": true, "group": "Server", "options": ["mp/aquarium", "mp/ccity", "mp/reactor", "mp/refuel", "mp/resort", "mp/sectow", "mp/shipyard", "mp/terminal", "mp/lab", "mp/founders"] },
+    { "key": "server.rules", "label": "Game Rules", "type": "Select", "defaultValue": "sdGameRulesStopWatch", "required": true, "group": "Gameplay", "options": ["sdGameRulesObjective", "sdGameRulesStopWatch", "sdGameRulesCampaign", "sdGameRulesChallenge"] },
+    { "key": "server.workerThreads", "label": "Worker Threads", "type": "Number", "defaultValue": 1, "minimum": 1, "maximum": 64, "group": "Performance" },
+    { "key": "network.ip", "label": "Bind IP", "type": "Text", "defaultValue": "0.0.0.0", "group": "Network" },
+    { "key": "network.port", "label": "Game Port", "type": "Port", "defaultValue": 27015, "required": true, "minimum": 1, "maximum": 65535, "group": "Network" },
+    { "key": "network.masterPort", "label": "Master/Browser Port", "type": "Port", "defaultValue": 27016, "required": true, "minimum": 1, "maximum": 65535, "group": "Network" },
+    { "key": "network.authPort", "label": "Steam Authentication Port", "type": "Port", "defaultValue": 8766, "required": true, "minimum": 1, "maximum": 65535, "group": "Network" },
+    { "key": "admin.remotePassword", "label": "In-game Remote Console Password", "type": "Password", "defaultValue": "", "group": "Administration", "description": "Configures BRINK's own in-game remote console. WindowsGSH does not send this protocol." },
+    { "key": "server.additionalArguments", "label": "Additional Arguments", "type": "CommandLine", "defaultValue": "", "group": "Launch" }
+  ],
+  "ports": [
+    { "id": "game-udp", "name": "Game Port (UDP)", "protocol": "udp", "configField": "network.port", "required": true },
+    { "id": "game-tcp", "name": "Game Port (TCP)", "protocol": "tcp", "configField": "network.port", "required": true },
+    { "id": "master-udp", "name": "Master/Browser Port (UDP)", "protocol": "udp", "configField": "network.masterPort", "required": true },
+    { "id": "master-tcp", "name": "Master/Browser Port (TCP)", "protocol": "tcp", "configField": "network.masterPort", "required": true },
+    { "id": "auth-udp", "name": "Steam Authentication Port (UDP)", "protocol": "udp", "configField": "network.authPort", "required": true },
+    { "id": "auth-tcp", "name": "Steam Authentication Port (TCP)", "protocol": "tcp", "configField": "network.authPort", "required": true }
+  ],
+  "backupTargets": [
+    { "key": "config", "label": "WindowsGSH Server Configuration", "path": "base\\windowsgsh.cfg", "type": "file", "required": true },
+    { "key": "save", "label": "Server Save Data", "path": "Save", "type": "directory" }
+  ],
+  "addons": []
+}
